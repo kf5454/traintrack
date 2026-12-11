@@ -1,0 +1,6 @@
+const CACHE='traintrack-premium-v2';
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon-192.png']))));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===location.origin)e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{let copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return res}).catch(()=>caches.match('./index.html'))))});
+self.addEventListener('push',e=>{let d={title:'TRAINTRACK',body:'Du har en träningspåminnelse.',...((e.data&&e.data.json())||{})};e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:'icon-192.png',badge:'icon-192.png',data:{url:d.url||'./'},actions:d.actions||[]}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();let url=e.notification.data?.url||'./';if(e.action==='done'&&e.notification.data?.sessionId)url='./?checkin='+encodeURIComponent(e.notification.data.sessionId);e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{for(let c of list){if('focus'in c){c.navigate(url);return c.focus()}}return clients.openWindow(url)}))});
